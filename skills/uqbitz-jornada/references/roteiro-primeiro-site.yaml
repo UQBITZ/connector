@@ -1,0 +1,36 @@
+# Roteiro tipado do primeiro site — DNS pela UQBITZ, site WordPress (o cenário
+# medido no roteiro do produto). Cada passo aponta o comando da CLI `uqbitz`
+# (`comando`) e as tools do MCP da UQBITZ que fazem o mesmo sem terminal
+# (`tools`, na ordem de uso; lista vazia só em passo navegador — a autorização
+# pelo MCP é conduzida pelo cliente MCP, não por uma tool). O gate exige que
+# todo passo gasto liste o par billable quote + confirm e que nenhum outro
+# passo liste tool billable.
+#
+# tipo:
+#   agente     o assistente faz sozinho
+#   espera     assíncrono: o comando acompanha e devolve o estado, nunca inventa sucesso
+#   navegador  PARADA HUMANA fora da conversa (navegador, registrador, dashboard)
+#   gasto      PARADA HUMANA na conversa: cotar → revisar → confirmar
+#
+# Paradas humanas = navegador + gasto. Trava = passo sem caminho: comando ou tool
+# que não existe, gasto sem porteiro de confirmação, ou gasto escondido num passo
+# "agente".
+cenario: primeiro-site-dns-uqbitz
+esperado:
+  paradas_humanas: 5
+  gastos_confirmados: 2
+  travas: 0
+passos:
+  - { id: sessao,        tipo: agente,    comando: "status",                tools: [session_status],                                                                     faz: "há autorização? se não, segue para login" }
+  - { id: pagina-unica,  tipo: navegador, comando: "login",                 tools: [],                                                                                   faz: "conta, termos, organização e autorização do assistente — uma ida ao navegador" }
+  - { id: cotar-site,    tipo: gasto,     comando: "sites create",          tools: [create_project, confirm_create_project],                                             faz: "até 3 opções com custo; a pessoa escolhe, aceita os termos e confirma" }
+  - { id: site-no-ar,    tipo: espera,    comando: "projects show",         tools: [get_project],                                                                        faz: "instalação do WordPress até a URL da plataforma responder" }
+  - { id: anexar,        tipo: agente,    comando: "domains attach",        tools: [attach_domain, verify_domain, delegate_dns],                                         faz: "anexa o domínio, prova a posse e delega a zona à UQBITZ" }
+  - { id: nameservers,   tipo: navegador, comando: "domains attach",        tools: [delegate_dns],                                                                       faz: "a pessoa aponta os nameservers no registrador dela" }
+  - { id: propagacao,    tipo: espera,    comando: "dns check",             tools: [check_dns_propagation],                                                              faz: "reverifica os nameservers por até 24 h" }
+  - { id: certificado,   tipo: espera,    comando: "ssl provision",         tools: [provision_ssl, get_domain_ssl],                                                      faz: "emite o certificado (DNS-01) e acompanha até ativo" }
+  - { id: principal,     tipo: agente,    comando: "domains set-primary",   tools: [set_domain_publishing],                                                              faz: "o domínio vira o endereço principal do site" }
+  - { id: cotar-email,   tipo: gasto,     comando: "email subscribe",       tools: [quote_email_subscription, confirm_email_subscription],                               faz: "cota o plano; a pessoa aceita os termos do e-mail e confirma" }
+  - { id: dominio-email, tipo: espera,    comando: "email domains add",     tools: [add_email_domain, get_email_domain_records, create_dns_record, verify_email_domain], faz: "cria o domínio de e-mail, escreve MX/SPF/DKIM/DMARC na zona e verifica" }
+  - { id: caixa,         tipo: agente,    comando: "email mailboxes create", tools: [create_mailbox],                                                                     faz: "cria a caixa sem senha no corpo nem na saída" }
+  - { id: senha,         tipo: navegador, comando: "email mailboxes create", tools: [create_mailbox],                                                                     faz: "a pessoa revela a senha uma única vez na dashboard, fora do assistente" }

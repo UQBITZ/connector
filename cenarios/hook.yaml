@@ -1,0 +1,26 @@
+# Casos do hook PreToolUse hooks/confirmar-gasto.mjs. O gate EXECUTA o script
+# com cada entrada (string = stdin cru; objeto = JSON do evento) e compara a
+# decisão: ask = imprime permissionDecision "ask"; nenhuma = sem saída, exit 0.
+# Além destes, o gate gera do manifesto `uqbitz <comando> --confirm k` → ask
+# para cada comando billable + requiresConfirmation.
+casos:
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz sites create --name x --option o1 --quote-id q --confirm k --accept-terms v1" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "cd app && uqbitz resize --size x --quote-id q --confirm k" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "npx @uqbitz/cli domains register x.com --confirm k" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz status --json; uqbitz db provision --tier t --quote-id q --confirm k" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz status --json\nuqbitz email subscribe --plan p --quote-id q --confirm k" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz sites create --name x --json" } }
+    decisao: nenhuma
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz status --json" } }
+    decisao: nenhuma
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz ai suggestions approve s1 --confirm" } }
+    decisao: nenhuma
+  - entrada: { tool_name: Read, tool_input: { file_path: "uqbitz sites create --confirm k" } }
+    decisao: nenhuma
+  - entrada: "xx"
+    decisao: nenhuma

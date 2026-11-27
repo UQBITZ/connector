@@ -1,0 +1,17 @@
+{
+  "name": "uqbitz",
+  "owner": {
+    "name": "UQBITZ",
+    "url": "https://uqbitz.com"
+  },
+  "metadata": {
+    "description": "Connector oficial da UQBITZ para assistentes de IA."
+  },
+  "plugins": [
+    {
+      "name": "uqbitz",
+      "source": "./",
+      "description": "Site, domínio e e-mail na UQBITZ pelo seu assistente, com cotação e confirmação antes de qualquer gasto."
+    }
+  ]
+}

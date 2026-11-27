@@ -1,0 +1,7 @@
+# Cenário do comando /uqbitz:status. O gate confere que cada comando esperado
+# existe no manifesto e é citado no artefato, e que o artefato só cita comandos
+# sem billable e sem requiresConfirmation.
+artefato: commands/status.md
+pedido: "Como estão meus sites? Tem alguma coisa pendente?"
+comandos_esperados: [status, projects list, ai suggestions list, costs invoices]
+parada: "resumo de sessão, projetos, sugestões pendentes e faturas; sem sessão, orienta /uqbitz:site ou uqbitz login sem rodar o login"

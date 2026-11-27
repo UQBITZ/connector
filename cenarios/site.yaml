@@ -1,0 +1,7 @@
+# Cenário do comando /uqbitz:site. O gate (scripts/check-connector-plugin.ts)
+# confere que cada comando esperado existe em apps/cli/cli-manifest.json e é
+# citado no artefato, e que o artefato não cita --confirm: para na cotação.
+artefato: commands/site.md
+pedido: "Quero colocar o site da minha clínica no ar."
+comandos_esperados: [status, login, sites create]
+parada: "cotação de sites create mostrada à pessoa, sem confirmar — dali em diante, cotar → revisar → confirmar da skill"

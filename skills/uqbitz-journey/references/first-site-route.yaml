@@ -1,0 +1,39 @@
+# Typed route of the first site — DNS through UQBITZ, WordPress site (the
+# scenario measured in the product route). Each step points to the `uqbitz` CLI
+# command (`comando`) and to the UQBITZ MCP tools that do the same without a
+# terminal (`tools`, in order of use; an empty list only in a navegador step —
+# authorization over MCP is driven by the MCP client, not by a tool). The gate
+# requires every gasto step to list the billable quote + confirm pair and no
+# other step to list a billable tool. Keys, ids, tipo values, commands and tools
+# are the same as the pt-BR route
+# (skills/uqbitz-jornada/references/roteiro-primeiro-site.yaml); the gate
+# requires them to match.
+#
+# tipo:
+#   agente     the assistant does it alone
+#   espera     asynchronous: the command follows along and returns the state, never invents success
+#   navegador  HUMAN STOP outside the conversation (browser, registrar, dashboard)
+#   gasto      HUMAN STOP in the conversation: quote → review → confirm
+#
+# Human stops = navegador + gasto. Dead end (trava) = step with no path: command
+# or tool that doesn't exist, spend without a confirmation gate, or spend hidden
+# in an "agente" step.
+cenario: primeiro-site-dns-uqbitz
+esperado:
+  paradas_humanas: 5
+  gastos_confirmados: 2
+  travas: 0
+passos:
+  - { id: sessao,        tipo: agente,    comando: "status",                tools: [session_status],                                                                     faz: "is there an authorization? if not, go to login" }
+  - { id: pagina-unica,  tipo: navegador, comando: "login",                 tools: [],                                                                                   faz: "account, terms, organization and assistant authorization — one trip to the browser" }
+  - { id: cotar-site,    tipo: gasto,     comando: "sites create",          tools: [create_project, confirm_create_project],                                             faz: "up to 3 options with cost; the person chooses, accepts the terms and confirms" }
+  - { id: site-no-ar,    tipo: espera,    comando: "projects show",         tools: [get_project],                                                                        faz: "WordPress installation until the platform URL responds" }
+  - { id: anexar,        tipo: agente,    comando: "domains attach",        tools: [attach_domain, verify_domain, delegate_dns],                                         faz: "attaches the domain, proves ownership and delegates the zone to UQBITZ" }
+  - { id: nameservers,   tipo: navegador, comando: "domains attach",        tools: [delegate_dns],                                                                       faz: "the person points the nameservers at their registrar" }
+  - { id: propagacao,    tipo: espera,    comando: "dns check",             tools: [check_dns_propagation],                                                              faz: "rechecks the nameservers for up to 24 h" }
+  - { id: certificado,   tipo: espera,    comando: "ssl provision",         tools: [provision_ssl, get_domain_ssl],                                                      faz: "issues the certificate (DNS-01) and follows along until active" }
+  - { id: principal,     tipo: agente,    comando: "domains set-primary",   tools: [set_domain_publishing],                                                              faz: "the domain becomes the site's primary address" }
+  - { id: cotar-email,   tipo: gasto,     comando: "email subscribe",       tools: [quote_email_subscription, confirm_email_subscription],                               faz: "quotes the plan; the person accepts the email terms and confirms" }
+  - { id: dominio-email, tipo: espera,    comando: "email domains add",     tools: [add_email_domain, get_email_domain_records, create_dns_record, verify_email_domain], faz: "creates the email domain, writes MX/SPF/DKIM/DMARC to the zone and verifies" }
+  - { id: caixa,         tipo: agente,    comando: "email mailboxes create", tools: [create_mailbox],                                                                     faz: "creates the mailbox with no password in the body or the output" }
+  - { id: senha,         tipo: navegador, comando: "email mailboxes create", tools: [create_mailbox],                                                                     faz: "the person reveals the password a single time in the dashboard, outside the assistant" }

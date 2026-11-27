@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "uqbitz": {
+      "type": "http",
+      "url": "https://mcp.uqbitz.com/mcp"
+    }
+  }
+}

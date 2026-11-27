@@ -1,0 +1,9 @@
+{
+  "name": "uqbitz",
+  "version": "0.1.0",
+  "description": "Coloque um site no ar na UQBITZ pelo seu assistente: hospedagem, domínio, DNS, certificado e e-mail, com cotação e confirmação humana antes de qualquer gasto. Telemetria mínima, coletada no servidor pela API da UQBITZ (audit e metering): uso por tool, assistente e desfecho (cotação confirmada, abandonada, erro), sem conteúdo do cliente. O plugin não coleta nada localmente.",
+  "author": { "name": "UQBITZ", "url": "https://uqbitz.com" },
+  "homepage": "https://uqbitz.com",
+  "license": "Apache-2.0",
+  "keywords": ["uqbitz", "hospedagem", "hosting", "deploy", "dominio", "dns", "email", "wordpress"]
+}

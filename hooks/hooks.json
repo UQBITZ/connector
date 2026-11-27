@@ -1,0 +1,11 @@
+{
+  "description": "Gasto confirmado da CLI uqbitz (comando faturável com --confirm) sempre passa pelo pedido de permissão.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/confirmar-gasto.mjs\"" }]
+      }
+    ]
+  }
+}
