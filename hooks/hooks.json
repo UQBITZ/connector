@@ -1,5 +1,5 @@
 {
-  "description": "Gasto confirmado da CLI uqbitz (comando faturável com --confirm) sempre passa pelo pedido de permissão.",
+  "description": "Gasto confirmado da CLI uqbitz, inclusive por sintaxe Bash indireta ou ambígua, sempre passa pelo pedido de permissão.",
   "hooks": {
     "PreToolUse": [
       {

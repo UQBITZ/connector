@@ -14,11 +14,49 @@ casos:
     decisao: ask
   - entrada: { tool_name: Bash, tool_input: { command: "uqbitz status --json\nuqbitz email subscribe --plan p --quote-id q --confirm k" } }
     decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz resize --size x --quote-id q --con\\firm k" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz re\"size\" --size x --quote-id q --confirm k" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz re\\size --size x --quote-id q --confirm k" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "command uqbitz resize --size x --quote-id q --confirm k" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "env uqbitz db provision --tier t --quote-id q --confirm k" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "exec uqbitz resize --size x --quote-id q --confirm k" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "time uqbitz resize --size x --quote-id q --confirm k" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "/tmp/cli-alias resize --size x --quote-id q --con\\firm k" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "true & uqbitz email subscribe --plan p --quote-id q --confirm k" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "bash -c 'uqbitz domains register x.com --quote-id q --confirm k'" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "sh -c 'uqbitz domains transfer-in x.com --quote-id q --confirm k'" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "(uqbitz resize --size x --quote-id q --confirm k)" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "{ uqbitz resize --size x --quote-id q --confirm k; }" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz $ACTION --quote-id q --confirm k" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "$(printf uqbitz) resize --quote-id q --confirm k" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz resize --size x --quote-id q --confirm k > receipt.json" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "npx --yes @uqbitz/cli resize --size x --quote-id q --confirm k" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz re\\\nsize --size x --quote-id q --confirm k" } }
+    decisao: ask
   - entrada: { tool_name: Bash, tool_input: { command: "uqbitz sites create --name x --json" } }
     decisao: nenhuma
   - entrada: { tool_name: Bash, tool_input: { command: "uqbitz status --json" } }
     decisao: nenhuma
   - entrada: { tool_name: Bash, tool_input: { command: "uqbitz ai suggestions approve s1 --confirm" } }
+    decisao: nenhuma
+  - entrada: { tool_name: Bash, tool_input: { command: "pwd" } }
     decisao: nenhuma
   - entrada: { tool_name: Read, tool_input: { file_path: "uqbitz sites create --confirm k" } }
     decisao: nenhuma

@@ -34,10 +34,13 @@ A skill sabe operar a UQBITZ de duas formas, com as mesmas regras:
 O assistente escolhe sozinho: se as tools do MCP da UQBITZ estão disponíveis na
 sessão, usa o MCP; se há terminal com `uqbitz` no PATH, usa a CLI.
 
-O hook de confirmação só observa comandos da CLI (`Bash`). Pelo MCP, a trava de
-gasto é o par cotação → confirmação do próprio servidor: ele só cobra numa
-confirmação com o `quoteId` de uma cotação de mesmos parâmetros, e o assistente
-mostra a cotação e espera o seu "sim" antes de confirmar.
+O hook de confirmação observa comandos `Bash`: confirmações diretas da CLI e
+sintaxe indireta ou dinâmica que possa ocultá-las passam pelo pedido de
+permissão. Comandos diretos classificáveis, como cotação e leitura, seguem o
+fluxo normal. Pelo MCP, a trava de gasto é o par cotação → confirmação do
+próprio servidor: ele só cobra numa confirmação com o `quoteId` de uma cotação
+de mesmos parâmetros, e o assistente mostra a cotação e espera o seu "sim"
+antes de confirmar.
 
 ## O que tem aqui
 
@@ -50,7 +53,7 @@ mostra a cotação e espera o seu "sim" antes de confirmar.
 | `skills/uqbitz-journey/` | a mesma skill em inglês, para sessões em inglês |
 | `commands/` | `/uqbitz:site` (começa o primeiro site e para na cotação) e `/uqbitz:status` (sessão, projetos e pendências, só leitura) |
 | `agents/` | `uqbitz-diagnostico`: subagente que só lê diagnóstico, logs e deploys e devolve estado e hipótese |
-| `hooks/` | hook do Claude Code: comando faturável com `--confirm` sempre passa pelo pedido de permissão, para o "sim" ser seu |
+| `hooks/` | hook do Claude Code: confirmação de gasto direta ou ocultável por sintaxe Bash sempre passa pelo pedido de permissão, para o "sim" ser seu |
 | `cenarios/` | um cenário por comando, subagente e hook, conferido pelo gate do repositório |
 
 ## O que o assistente nunca faz
