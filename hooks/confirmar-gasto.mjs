@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // PreToolUse do Claude Code (matcher Bash): comando faturável ou ação destrutiva
-// da CLI `uqbitz` com --confirm responde "ask", e o "sim" humano passa pelo
-// pedido de permissão, não só pela conversa. Qualquer outro caso (outro tool,
-// outro comando, revisão sem --confirm, stdin inválido): sem saída e exit 0, o
-// fluxo normal de permissão segue. O hook só endurece, nunca libera.
+// da CLI `uqbitz` com --confirm responde "ask", e o "sim" humano passa
+// pelo pedido de permissão, não só pela conversa. Sintaxe de shell que não pode
+// ser classificada com segurança também responde "ask". Outro tool, comando
+// direto sem confirmação obrigatória, cotação sem --confirm ou stdin inválido não produzem
+// saída. O hook só endurece, nunca libera.
 // Sem rede, sem disco, sem ambiente: lê o stdin e escreve no stdout.
 
 // Comandos com billable && requiresConfirmation em apps/cli/cli-manifest.json.
@@ -24,21 +25,133 @@ const MOTIVO_SUGESTAO =
   'Ação destrutiva na UQBITZ: aprovar ou rejeitar esta sugestão precisa do "sim" da pessoa para este plano e esta ação. ' +
   '/ Destructive UQBITZ action: approving or rejecting this suggestion needs the person\'s "yes" for this plan and action.';
 
-/** Argumentos da CLI depois do binário (`uqbitz …` ou `npx @uqbitz/cli …`), ou null. */
-function argumentosDaCli(segmento) {
-  const tokens = segmento
-    .trim()
-    .split(/\s+/)
-    .map((t) => t.replace(/^['"]+|['"]+$/g, ''))
-    .filter(Boolean);
+const MOTIVO_SINTAXE =
+  'Este comando Bash usa sintaxe indireta ou dinâmica que pode ocultar uma ação UQBITZ sujeita a confirmação; ' +
+  'revise o comando antes de permitir. / This Bash command uses indirect or dynamic syntax that can hide ' +
+  'a UQBITZ action that requires confirmation; review the command before allowing it.';
+
+// Executam outro comando, interpretam código ou alteram como o executável é
+// resolvido. Sem observar o argv final, o hook não pode provar que são inócuos.
+const INDIRETOS = new Set([
+  '.',
+  'bash',
+  'bun',
+  'chroot',
+  'command',
+  'dash',
+  'deno',
+  'doas',
+  'env',
+  'eval',
+  'exec',
+  'find',
+  'fish',
+  'make',
+  'nice',
+  'node',
+  'nohup',
+  'npm',
+  'perl',
+  'pnpm',
+  'python',
+  'python3',
+  'ruby',
+  'sh',
+  'source',
+  'stdbuf',
+  'sudo',
+  'su',
+  'time',
+  'timeout',
+  'xargs',
+  'yarn',
+  'zsh',
+]);
+
+/**
+ * Tokeniza apenas uma forma segura e explícita de shell: palavras literais,
+ * aspas, escapes e operadores de lista/pipeline. Expansões, redirecionamentos,
+ * agrupamentos, globbing, comentários e gramática incompleta retornam null e
+ * são tratados como ambíguos pelo chamador.
+ */
+function comandosDiretos(fonte) {
+  const comandos = [];
+  let args = [];
+  let palavra = '';
+  let temPalavra = false;
+  let aspas = null;
+
+  const terminarPalavra = () => {
+    if (!temPalavra) return;
+    args.push(palavra);
+    palavra = '';
+    temPalavra = false;
+  };
+  const terminarComando = () => {
+    terminarPalavra();
+    if (args.length > 0) comandos.push(args);
+    args = [];
+  };
+
+  for (let i = 0; i < fonte.length; i++) {
+    const atual = fonte[i];
+
+    if (aspas === "'") {
+      if (atual === "'") aspas = null;
+      else palavra += atual;
+      continue;
+    }
+
+    if (aspas === '"') {
+      if (atual === '"') {
+        aspas = null;
+      } else if (atual === '$' || atual === '`') {
+        return null;
+      } else if (atual === '\\') {
+        const proximo = fonte[i + 1];
+        if (proximo === undefined) return null;
+        if (proximo === '\n') i++;
+        else if (['$', '`', '"', '\\'].includes(proximo)) palavra += fonte[++i];
+        else palavra += atual;
+      } else {
+        palavra += atual;
+      }
+      continue;
+    }
+
+    if (atual === "'" || atual === '"') {
+      aspas = atual;
+      temPalavra = true;
+    } else if (atual === '\\') {
+      const proximo = fonte[i + 1];
+      if (proximo === undefined) return null;
+      temPalavra = true;
+      if (proximo === '\n') i++;
+      else palavra += fonte[++i];
+    } else if (atual === ' ' || atual === '\t' || atual === '\r') {
+      terminarPalavra();
+    } else if (atual === '\n' || atual === ';' || atual === '|' || atual === '&') {
+      terminarComando();
+      const proximo = fonte[i + 1];
+      if ((atual === '&' && proximo === '&') || (atual === '|' && proximo === '|')) i++;
+      else if (proximo === ';' || proximo === '|' || proximo === '&') return null;
+    } else if ('$`(){}<>*?[]#!'.includes(atual)) {
+      return null;
+    } else {
+      palavra += atual;
+      temPalavra = true;
+    }
+  }
+
+  if (aspas !== null) return null;
+  terminarComando();
+  return comandos;
+}
+
+function indiceDoBinario(args) {
   let i = 0;
-  while (i < tokens.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(tokens[i])) i++;
-  const bin = tokens[i];
-  if (bin === 'uqbitz' || bin?.endsWith('/uqbitz')) return tokens.slice(i + 1);
-  if (bin !== 'npx') return null;
-  i++;
-  while (i < tokens.length && tokens[i].startsWith('-')) i++;
-  return /^@uqbitz\/cli(@\S+)?$/.test(tokens[i] ?? '') ? tokens.slice(i + 1) : null;
+  while (i < args.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(args[i])) i++;
+  return i;
 }
 
 function motivoDaConfirmacao(args) {
@@ -59,6 +172,35 @@ function motivoDaConfirmacao(args) {
   if (SUGESTOES_DESTRUTIVAS.some(corresponde)) return MOTIVO_SUGESTAO;
 }
 
+function mencionaCli(token) {
+  return /(^|[^A-Za-z0-9_-])uqbitz($|[^A-Za-z0-9_-])/.test(token) || token.includes('@uqbitz/cli');
+}
+
+function mencionaConfirmacao(token) {
+  return token.includes('--confirm');
+}
+
+/** Retorna o motivo do ask, ou null quando o comando direto é classificável e não exige confirmação. */
+function motivoPara(args) {
+  const i = indiceDoBinario(args);
+  const bin = args[i];
+  if (bin === undefined) return null;
+
+  if (bin === 'uqbitz' || bin.endsWith('/uqbitz')) {
+    return motivoDaConfirmacao(args.slice(i + 1)) ?? null;
+  }
+
+  if (bin === 'npx' && /^@uqbitz\/cli(@\S+)?$/.test(args[i + 1] ?? '')) {
+    return motivoDaConfirmacao(args.slice(i + 2)) ?? null;
+  }
+
+  const nome = bin.split('/').pop();
+  if (INDIRETOS.has(nome) || args.slice(i).some(mencionaCli) || args.slice(i + 1).some(mencionaConfirmacao)) {
+    return MOTIVO_SINTAXE;
+  }
+  return null;
+}
+
 function decidir(entrada) {
   let evento;
   try {
@@ -68,11 +210,8 @@ function decidir(entrada) {
   }
   const comando = evento?.tool_name === 'Bash' ? evento.tool_input?.command : undefined;
   if (typeof comando !== 'string') return;
-  const motivo = comando
-    .split(/&&|\|\||[;|\n]/)
-    .map(argumentosDaCli)
-    .map((args) => (args === null ? undefined : motivoDaConfirmacao(args)))
-    .find(Boolean);
+  const comandos = comandosDiretos(comando);
+  const motivo = comandos === null ? MOTIVO_SINTAXE : comandos.map(motivoPara).find(Boolean);
   if (!motivo) return;
   process.stdout.write(
     JSON.stringify({
