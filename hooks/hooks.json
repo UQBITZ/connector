@@ -1,5 +1,5 @@
 {
-  "description": "Gasto confirmado da CLI uqbitz, inclusive por sintaxe Bash indireta ou ambígua, sempre passa pelo pedido de permissão.",
+  "description": "Gasto confirmado ou ação destrutiva da CLI uqbitz com --confirm passa pelo pedido de permissão. Sintaxe Bash indireta ou ambígua também exige aprovação.",
   "hooks": {
     "PreToolUse": [
       {

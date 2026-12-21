@@ -197,6 +197,12 @@ assistente: pela dashboard, pela pessoa.
 `get_spend_limit`, `list_payment_methods` e `get_nfse_xml` (XML da nota). Cadastrar
 cartão e mudar o limite de gasto são pela dashboard.
 
+Os Shabtis da organização e quanto custam saem de uma chamada a
+`list_projects`: cada projeto traz o campo `shabti` (tamanho, preço do ciclo,
+ciclo, renovação, estado do contrato e downgrade agendado), e `shabti: null`
+quer dizer projeto sem Shabti. `get_instance_size` serve para ver as opções
+antes de redimensionar.
+
 Pagar fatura já emitida: pergunte o meio que a pessoa quer e gere com
 `generate_invoice_pix_inter`, `generate_invoice_boleto_inter`,
 `generate_invoice_pix_mercadopago`, `generate_invoice_boleto_mercadopago`,

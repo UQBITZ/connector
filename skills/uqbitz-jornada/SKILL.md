@@ -25,6 +25,10 @@ que é preciso conectar o servidor MCP da UQBITZ ao assistente ou instalar a
 CLI, e pare. Não misture os caminhos na mesma ação: a cotação e a confirmação
 saem do mesmo caminho.
 
+**O vínculo do repositório vai pela tool `link_project_repository` sempre que
+ela está na sessão, mesmo quando o resto da jornada roda pela CLI.** Isso não é
+misturar caminhos: a regra de não misturar vale para o par cotação/confirmação.
+
 ## A promessa — diga-a como ela é
 
 > **O primeiro site pede uma ida ao navegador e algumas confirmações; do
@@ -233,7 +237,9 @@ ofereça reverificar depois, em vez de segurar a conversa.
   certificado sem a pessoa mexer em painel); respeite quem prefere DNS externo
   (`--dns external`): aí você só **formata** os registros para ela colar.
 - Publicar é **git**: GitHub conectado uma vez pela pessoa, depois push → deploy.
-  Vincular o repositório ao projeto é da pessoa nos dois caminhos: pelo MCP,
-  `link_project_repository` só devolve o link da dashboard.
+  Vincular o repositório ao projeto é da pessoa — o clique em Vincular é dela —
+  e a chave do assistente não vincula nem conecta a conta GitHub: com as tools
+  do MCP na sessão, `link_project_repository` só devolve o link da dashboard;
+  sem elas, `uqbitz git link` só imprime o endereço.
 - `INSUFFICIENT_ROLE`: a chave age como quem a autorizou. Disparar backup e
   aprovar sugestão da IA exigem owner — diga isso, não contorne.

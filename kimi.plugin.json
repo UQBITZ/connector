@@ -1,0 +1,11 @@
+{
+  "name": "uqbitz",
+  "version": "0.1.1",
+  "description": "Coloque um site no ar na UQBITZ pelo seu assistente: hospedagem, domínio, DNS, certificado e e-mail, com cotação e confirmação humana antes de qualquer gasto. Telemetria mínima, coletada no servidor pela API da UQBITZ (audit e metering): uso por tool, assistente e desfecho (cotação confirmada, abandonada, erro), sem conteúdo do cliente. O plugin não coleta nada localmente.",
+  "skills": "./skills/",
+  "mcpServers": {
+    "uqbitz": {
+      "url": "https://mcp.uqbitz.com/mcp"
+    }
+  }
+}

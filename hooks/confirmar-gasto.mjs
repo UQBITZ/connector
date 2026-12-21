@@ -1,15 +1,18 @@
 #!/usr/bin/env node
-// PreToolUse do Claude Code (matcher Bash): comando faturável da CLI `uqbitz`
-// com --confirm é gasto confirmado — responde "ask", e o "sim" humano passa
+// PreToolUse do Claude Code (matcher Bash): comando faturável ou ação destrutiva
+// da CLI `uqbitz` com --confirm responde "ask", e o "sim" humano passa
 // pelo pedido de permissão, não só pela conversa. Sintaxe de shell que não pode
 // ser classificada com segurança também responde "ask". Outro tool, comando
-// direto não faturável, cotação sem --confirm ou stdin inválido não produzem
+// direto sem confirmação obrigatória, cotação sem --confirm ou stdin inválido não produzem
 // saída. O hook só endurece, nunca libera.
 // Sem rede, sem disco, sem ambiente: lê o stdin e escreve no stdout.
 
 // Comandos com billable && requiresConfirmation em apps/cli/cli-manifest.json.
 // scripts/check-connector-plugin.ts reprova divergência.
 const FATURAVEIS = ['sites create', 'resize', 'domains register', 'domains transfer-in', 'email subscribe', 'db provision'];
+
+// Ações não faturáveis cujo contrato exige decisão humana antes da execução.
+const SUGESTOES_DESTRUTIVAS = ['ai suggestions approve', 'ai suggestions reject'];
 
 // Opções globais da CLI que consomem o token seguinte.
 const GLOBAIS_COM_VALOR = ['--api-url', '--profile'];
@@ -18,10 +21,14 @@ const MOTIVO_GASTO =
   'Gasto confirmado na UQBITZ: este comando cobra e precisa do "sim" da pessoa para esta cotação. ' +
   '/ Confirmed UQBITZ spend: this command charges money and needs the person\'s "yes" for this quote.';
 
+const MOTIVO_SUGESTAO =
+  'Ação destrutiva na UQBITZ: aprovar ou rejeitar esta sugestão precisa do "sim" da pessoa para este plano e esta ação. ' +
+  '/ Destructive UQBITZ action: approving or rejecting this suggestion needs the person\'s "yes" for this plan and action.';
+
 const MOTIVO_SINTAXE =
-  'Este comando Bash usa sintaxe indireta ou dinâmica que pode ocultar uma confirmação de gasto UQBITZ; ' +
+  'Este comando Bash usa sintaxe indireta ou dinâmica que pode ocultar uma ação UQBITZ sujeita a confirmação; ' +
   'revise o comando antes de permitir. / This Bash command uses indirect or dynamic syntax that can hide ' +
-  'a confirmed UQBITZ charge; review the command before allowing it.';
+  'a UQBITZ action that requires confirmation; review the command before allowing it.';
 
 // Executam outro comando, interpretam código ou alteram como o executável é
 // resolvido. Sem observar o argv final, o hook não pode provar que são inócuos.
@@ -147,7 +154,7 @@ function indiceDoBinario(args) {
   return i;
 }
 
-function gastoConfirmado(args) {
+function motivoDaConfirmacao(args) {
   let i = 0;
   while (i < args.length && args[i].startsWith('-')) i += GLOBAIS_COM_VALOR.includes(args[i]) ? 2 : 1;
   const palavras = [];
@@ -155,8 +162,14 @@ function gastoConfirmado(args) {
     if (!/^[a-z][a-z-]*$/.test(t)) break;
     palavras.push(t);
   }
-  const faturavel = FATURAVEIS.includes(palavras.slice(0, 2).join(' ')) || FATURAVEIS.includes(palavras[0]);
-  return faturavel && args.some((t) => t === '--confirm' || t.startsWith('--confirm='));
+  const confirmada = args.some((t) => t === '--confirm' || t.startsWith('--confirm='));
+  if (!confirmada) return;
+  const corresponde = (comando) => {
+    const prefixo = comando.split(' ');
+    return prefixo.every((palavra, indice) => palavras[indice] === palavra);
+  };
+  if (FATURAVEIS.some(corresponde)) return MOTIVO_GASTO;
+  if (SUGESTOES_DESTRUTIVAS.some(corresponde)) return MOTIVO_SUGESTAO;
 }
 
 function mencionaCli(token) {
@@ -167,18 +180,18 @@ function mencionaConfirmacao(token) {
   return token.includes('--confirm');
 }
 
-/** Retorna o motivo do ask, ou null quando o comando direto é classificável e não confirma gasto. */
+/** Retorna o motivo do ask, ou null quando o comando direto é classificável e não exige confirmação. */
 function motivoPara(args) {
   const i = indiceDoBinario(args);
   const bin = args[i];
   if (bin === undefined) return null;
 
   if (bin === 'uqbitz' || bin.endsWith('/uqbitz')) {
-    return gastoConfirmado(args.slice(i + 1)) ? MOTIVO_GASTO : null;
+    return motivoDaConfirmacao(args.slice(i + 1)) ?? null;
   }
 
   if (bin === 'npx' && /^@uqbitz\/cli(@\S+)?$/.test(args[i + 1] ?? '')) {
-    return gastoConfirmado(args.slice(i + 2)) ? MOTIVO_GASTO : null;
+    return motivoDaConfirmacao(args.slice(i + 2)) ?? null;
   }
 
   const nome = bin.split('/').pop();

@@ -55,6 +55,12 @@ casos:
   - entrada: { tool_name: Bash, tool_input: { command: "uqbitz status --json" } }
     decisao: nenhuma
   - entrada: { tool_name: Bash, tool_input: { command: "uqbitz ai suggestions approve s1 --confirm" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz --profile prod ai suggestions approve s1 --confirm=true" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "npx @uqbitz/cli ai suggestions reject s2 --confirm" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz ai suggestions approve s1" } }
     decisao: nenhuma
   - entrada: { tool_name: Bash, tool_input: { command: "pwd" } }
     decisao: nenhuma
