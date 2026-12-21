@@ -219,6 +219,12 @@ not exist through the assistant: in the dashboard, by the person.
 `get_spend_limit`, `list_payment_methods` and `get_nfse_xml` (the invoice
 XML). Adding a card and changing the spend limit are in the dashboard.
 
+The organization's Shabtis and what they cost come from one call to
+`list_projects`: each project carries the `shabti` field (size, cycle price,
+cycle, renewal, contract state and scheduled downgrade), and `shabti: null`
+means a project with no Shabti. `get_instance_size` is for seeing the options
+before a resize.
+
 Paying an invoice already issued: ask which method the person wants and
 generate it with `generate_invoice_pix_inter`, `generate_invoice_boleto_inter`,
 `generate_invoice_pix_mercadopago`, `generate_invoice_boleto_mercadopago`,

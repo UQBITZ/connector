@@ -27,6 +27,11 @@ person they need to connect the UQBITZ MCP server to the assistant or install
 the CLI, and stop. Don't mix the paths within one action: the quote and the
 confirmation come from the same path.
 
+**The repository link goes through the `link_project_repository` tool whenever
+it is in the session, even when the rest of the journey runs through the
+CLI.** That is not mixing paths: the no-mixing rule applies to the
+quote/confirmation pair.
+
 ## The promise — say it as it is
 
 > **The first site takes one trip to the browser and a few confirmations; from
@@ -244,8 +249,11 @@ the person and offer to recheck later, instead of holding the conversation.
   external DNS (`--dns external`): then you only **format** the records for
   them to paste.
 - Publishing is **git**: GitHub connected once by the person, then push →
-  deploy. Linking the repository to the project is the person's on both paths:
-  through MCP, `link_project_repository` only returns the dashboard link.
+  deploy. Linking the repository to the project is the person's — the click on
+  Link is theirs — and the assistant's key neither links nor connects the
+  GitHub account: with the MCP tools in the session, `link_project_repository`
+  only returns the dashboard link; without them, `uqbitz git link` only prints
+  the address.
 - `INSUFFICIENT_ROLE`: the key acts as whoever authorized it. Triggering a
   backup and approving an AI suggestion require owner — say so, don't work
   around it.

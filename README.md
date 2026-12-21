@@ -17,6 +17,23 @@ Claude Code:
 /plugin install uqbitz@uqbitz
 ```
 
+Gemini CLI (o primeiro comando no terminal; o segundo dentro do Gemini CLI,
+que abre o navegador para você autorizar):
+
+```
+gemini extensions install https://github.com/UQBITZ/connector
+/mcp auth uqbitz
+```
+
+Kimi Code CLI (os três comandos dentro do Kimi Code CLI; o último abre o
+navegador para você autorizar):
+
+```
+/plugins install https://github.com/UQBITZ/connector
+/reload
+/mcp-config login uqbitz
+```
+
 Outras plataformas (Agent Plugins 1.0.0): o manifesto portátil é o
 `plugin.json` da raiz; as skills ficam em `skills/`.
 
@@ -46,6 +63,8 @@ mostra a cotação e espera o seu "sim" antes de confirmar.
 | `.claude-plugin/` | manifesto nativo do Claude Code e o marketplace de um plugin só |
 | `plugin.json` | manifesto Agent Plugins 1.0.0 |
 | `.mcp.json` | o servidor MCP remoto da UQBITZ (`https://mcp.uqbitz.com/mcp`), sem credencial: a autorização é o OAuth do próprio servidor |
+| `gemini-extension.json` | manifesto da extensão do Gemini CLI, com o mesmo servidor do `.mcp.json` e sem credencial |
+| `kimi.plugin.json` | manifesto do plugin do Kimi Code CLI, com o mesmo servidor do `.mcp.json`, as skills de `skills/` e sem credencial |
 | `skills/uqbitz-jornada/` | a skill em pt-BR: promessa, regras, never-list, falas obrigatórias e o passo a passo pela CLI e pelo MCP |
 | `skills/uqbitz-journey/` | a mesma skill em inglês, para sessões em inglês |
 | `commands/` | `/uqbitz:site` (começa o primeiro site e para na cotação) e `/uqbitz:status` (sessão, projetos e pendências, só leitura) |

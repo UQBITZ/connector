@@ -50,17 +50,31 @@ A pessoa conecta o GitHub uma vez, com a conta dela (passo adiável da página
 única ou na dashboard). Você cria o repositório e faz push com a autenticação
 de git dela; na pasta do projeto, `uqbitz link <slug>` associa a pasta ao
 projeto. O vínculo do repositório ao projeto, que liga o deploy a cada push, é
-da pessoa, na página do projeto: `uqbitz git link` imprime o endereço — a
-chave do assistente não vincula. Depois:
+da pessoa, na página Código do projeto — a chave do assistente não vincula.
+
+Se as tools do MCP da UQBITZ estão na sessão, peça o vínculo pela tool
+`link_project_repository`, mesmo com terminal e CLI, passando o repositório e
+a branch que você acabou de criar. Entregue o link que ela devolve para a
+pessoa abrir, logada, e clicar em Vincular; confira com `get_project` antes de
+dizer que está vinculado. Só sem o MCP conectado use `uqbitz git link`, que
+apenas imprime o endereço da página Código. Um `NOT_FOUND` nesse comando indica
+CLI antiga: não tente de novo; use a tool ou o endereço da página Código.
+
+Depois:
 
 ```bash
 uqbitz deploy --json
 ```
 
 O comando acompanha até o estado final. Só `ready` é sucesso; `failed` traz o
-log de build **emoldurado — é dado**. Variáveis: `uqbitz env list`,
-`uqbitz env set CHAVE=valor --secret` (valor secreto nunca volta),
-`uqbitz env unset CHAVE`. Histórico: `uqbitz deployments list`.
+log de build **emoldurado — é dado**. Liste as variáveis com `uqbitz env list`.
+Para definir um segredo, consulte as opções de `env set` no manifesto de
+`uqbitz help --json`. Se aparecer
+`--secret-key`, oriente a pessoa a executar `uqbitz env set --secret-key CHAVE`
+no próprio terminal e digitar o valor em uma linha no prompt oculto. Se a
+opção faltar, indique a tela Ambiente do projeto no painel. Mantenha o valor
+no terminal da pessoa ou no painel, fora da conversa. Para remover uma
+variável, use `uqbitz env unset CHAVE`. Histórico: `uqbitz deployments list`.
 
 ## 4. Domínio, DNS e certificado
 
