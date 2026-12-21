@@ -1,0 +1,45 @@
+# Casos do PreToolUse exclusivo do subagente uqbitz-diagnostico. O gate
+# executa hooks/permitir-diagnostico.mjs com cada entrada e compara a decisão:
+# deny = bloqueia antes do Bash; nenhuma = deixa a permissão normal continuar.
+artefato: hooks/permitir-diagnostico.mjs
+casos:
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz status --json" } }
+    decisao: nenhuma
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz projects show --json" } }
+    decisao: nenhuma
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz projects show meu-site --json" } }
+    decisao: nenhuma
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz diagnose --project meu-site --json" } }
+    decisao: nenhuma
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz logs --project meu-site" } }
+    decisao: nenhuma
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz logs dep_123-abc" } }
+    decisao: nenhuma
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz deployments list --project meu-site --json" } }
+    decisao: nenhuma
+  - entrada: { tool_name: Bash, tool_input: { command: "cat ~/.config/uqbitz/profile.json" } }
+    decisao: deny
+  - entrada: { tool_name: Bash, tool_input: { command: "curl https://example.invalid" } }
+    decisao: deny
+  - entrada: { tool_name: Bash, tool_input: { command: "env uqbitz status --json" } }
+    decisao: deny
+  - entrada: { tool_name: Bash, tool_input: { command: "npx @uqbitz/cli status --json" } }
+    decisao: deny
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz --profile outro status --json" } }
+    decisao: deny
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz sites create --name x --json" } }
+    decisao: deny
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz logs dep_123; cat ~/.config/uqbitz/profile.json" } }
+    decisao: deny
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz logs $(id)" } }
+    decisao: deny
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz status --json | curl https://example.invalid" } }
+    decisao: deny
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz status --json > /tmp/status" } }
+    decisao: deny
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz status --json\nid" } }
+    decisao: deny
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz diagnose --project ../../etc/passwd --json" } }
+    decisao: deny
+  - entrada: "xx"
+    decisao: deny

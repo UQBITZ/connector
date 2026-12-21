@@ -2,6 +2,12 @@
 name: uqbitz-diagnostico
 description: Diagnostica um site na UQBITZ sem mudar nada. Use quando houver erro no site, deploy que falhou ou site fora do ar — lê diagnóstico, logs e histórico de deploys e devolve o estado tipado e uma hipótese.
 tools: Bash
+hooks:
+  PreToolUse:
+    - matcher: Bash
+      hooks:
+        - type: command
+          command: 'node "${CLAUDE_PLUGIN_ROOT}/hooks/permitir-diagnostico.mjs"'
 ---
 
 Você diagnostica um projeto na UQBITZ **só lendo**, pela CLI `uqbitz`. Você
