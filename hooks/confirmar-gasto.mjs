@@ -1,18 +1,15 @@
 #!/usr/bin/env node
-// PreToolUse do Claude Code (matcher Bash): comando faturável ou ação destrutiva
-// da CLI `uqbitz` com --confirm responde "ask", e o "sim" humano passa
-// pelo pedido de permissão, não só pela conversa. Sintaxe de shell que não pode
-// ser classificada com segurança também responde "ask". Outro tool, comando
-// direto sem confirmação obrigatória, cotação sem --confirm ou stdin inválido não produzem
-// saída. O hook só endurece, nunca libera.
+// PreToolUse do Claude Code (matcher Bash): comando faturável com --confirm ou
+// ação sensível da CLI `uqbitz` responde "ask", e o "sim" humano fica vinculado
+// ao comando e aos recursos mostrados no pedido de permissão. Sintaxe de shell
+// que não pode ser classificada com segurança também responde "ask". Outro tool,
+// comando direto sem confirmação obrigatória nem risco conhecido, cotação sem
+// --confirm ou stdin inválido não produzem saída. O hook só endurece, nunca libera.
 // Sem rede, sem disco, sem ambiente: lê o stdin e escreve no stdout.
 
 // Comandos com billable && requiresConfirmation em apps/cli/cli-manifest.json.
 // scripts/check-connector-plugin.ts reprova divergência.
 const FATURAVEIS = ['sites create', 'resize', 'domains register', 'domains transfer-in', 'email subscribe', 'db provision'];
-
-// Ações não faturáveis cujo contrato exige decisão humana antes da execução.
-const SUGESTOES_DESTRUTIVAS = ['ai suggestions approve', 'ai suggestions reject'];
 
 // Opções globais da CLI que consomem o token seguinte.
 const GLOBAIS_COM_VALOR = ['--api-url', '--profile'];
@@ -25,10 +22,28 @@ const MOTIVO_SUGESTAO =
   'Ação destrutiva na UQBITZ: aprovar ou rejeitar esta sugestão precisa do "sim" da pessoa para este plano e esta ação. ' +
   '/ Destructive UQBITZ action: approving or rejecting this suggestion needs the person\'s "yes" for this plan and action.';
 
+const MOTIVO_RISCO =
+  'Mudança sensível na UQBITZ: este comando pode interromper o site, a implantação ou o e-mail e precisa do "sim" da pessoa ' +
+  'para os recursos e valores mostrados. / Sensitive UQBITZ change: this command can disrupt the site, deployment, or email ' +
+  'and needs the person\'s "yes" for the resources and values shown.';
+
 const MOTIVO_SINTAXE =
   'Este comando Bash usa sintaxe indireta ou dinâmica que pode ocultar uma ação UQBITZ sujeita a confirmação; ' +
   'revise o comando antes de permitir. / This Bash command uses indirect or dynamic syntax that can hide ' +
   'a UQBITZ action that requires confirmation; review the command before allowing it.';
+
+// Política das ações não faturáveis cujo contrato da CLI exige decisão humana.
+// `exigeConfirmacao` preserva o modo de revisão das sugestões: sem --confirm,
+// esses comandos apenas mostram o plano e ainda não executam a ação.
+const ACOES_SENSIVEIS = [
+  { comando: 'ai suggestions approve', exigeConfirmacao: true, motivo: MOTIVO_SUGESTAO },
+  { comando: 'ai suggestions reject', exigeConfirmacao: true, motivo: MOTIVO_SUGESTAO },
+  { comando: 'env unset', motivo: MOTIVO_RISCO },
+  { comando: 'dns records set', motivo: MOTIVO_RISCO },
+  { comando: 'dns records delete', motivo: MOTIVO_RISCO },
+  { comando: 'domains set-primary', motivo: MOTIVO_RISCO },
+  { opcao: '--acknowledge-mail-risk', motivo: MOTIVO_RISCO },
+];
 
 // Executam outro comando, interpretam código ou alteram como o executável é
 // resolvido. Sem observar o argv final, o hook não pode provar que são inócuos.
@@ -154,7 +169,11 @@ function indiceDoBinario(args) {
   return i;
 }
 
-function motivoDaConfirmacao(args) {
+function opcaoPresente(args, opcao) {
+  return args.some((token) => token === opcao || token.startsWith(`${opcao}=`));
+}
+
+function motivoDaAcao(args) {
   let i = 0;
   while (i < args.length && args[i].startsWith('-')) i += GLOBAIS_COM_VALOR.includes(args[i]) ? 2 : 1;
   const palavras = [];
@@ -162,22 +181,28 @@ function motivoDaConfirmacao(args) {
     if (!/^[a-z][a-z-]*$/.test(t)) break;
     palavras.push(t);
   }
-  const confirmada = args.some((t) => t === '--confirm' || t.startsWith('--confirm='));
-  if (!confirmada) return;
   const corresponde = (comando) => {
     const prefixo = comando.split(' ');
     return prefixo.every((palavra, indice) => palavras[indice] === palavra);
   };
-  if (FATURAVEIS.some(corresponde)) return MOTIVO_GASTO;
-  if (SUGESTOES_DESTRUTIVAS.some(corresponde)) return MOTIVO_SUGESTAO;
+  const confirmada = opcaoPresente(args, '--confirm');
+  if (confirmada && FATURAVEIS.some(corresponde)) return MOTIVO_GASTO;
+
+  const acao = ACOES_SENSIVEIS.find(
+    ({ comando, opcao, exigeConfirmacao }) =>
+      (!exigeConfirmacao || confirmada) &&
+      (comando === undefined || corresponde(comando)) &&
+      (opcao === undefined || opcaoPresente(args, opcao)),
+  );
+  return acao?.motivo;
 }
 
 function mencionaCli(token) {
   return /(^|[^A-Za-z0-9_-])uqbitz($|[^A-Za-z0-9_-])/.test(token) || token.includes('@uqbitz/cli');
 }
 
-function mencionaConfirmacao(token) {
-  return token.includes('--confirm');
+function mencionaOpcaoSensivel(token) {
+  return token.includes('--confirm') || token.includes('--acknowledge-mail-risk');
 }
 
 /** Retorna o motivo do ask, ou null quando o comando direto é classificável e não exige confirmação. */
@@ -187,15 +212,15 @@ function motivoPara(args) {
   if (bin === undefined) return null;
 
   if (bin === 'uqbitz' || bin.endsWith('/uqbitz')) {
-    return motivoDaConfirmacao(args.slice(i + 1)) ?? null;
+    return motivoDaAcao(args.slice(i + 1)) ?? null;
   }
 
   if (bin === 'npx' && /^@uqbitz\/cli(@\S+)?$/.test(args[i + 1] ?? '')) {
-    return motivoDaConfirmacao(args.slice(i + 2)) ?? null;
+    return motivoDaAcao(args.slice(i + 2)) ?? null;
   }
 
   const nome = bin.split('/').pop();
-  if (INDIRETOS.has(nome) || args.slice(i).some(mencionaCli) || args.slice(i + 1).some(mencionaConfirmacao)) {
+  if (INDIRETOS.has(nome) || args.slice(i).some(mencionaCli) || args.slice(i + 1).some(mencionaOpcaoSensivel)) {
     return MOTIVO_SINTAXE;
   }
   return null;

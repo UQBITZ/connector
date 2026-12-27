@@ -74,7 +74,9 @@ Para definir um segredo, consulte as opções de `env set` no manifesto de
 no próprio terminal e digitar o valor em uma linha no prompt oculto. Se a
 opção faltar, indique a tela Ambiente do projeto no painel. Mantenha o valor
 no terminal da pessoa ou no painel, fora da conversa. Para remover uma
-variável, use `uqbitz env unset CHAVE`. Histórico: `uqbitz deployments list`.
+variável, liste o ambiente, mostre a chave e o impacto da remoção e espere o
+sim explícito para esse projeto e essa chave; só então use
+`uqbitz env unset CHAVE`. Histórico: `uqbitz deployments list`.
 
 ## 4. Domínio, DNS e certificado
 
@@ -109,17 +111,23 @@ uqbitz ssl provision exemplo.com.br --wait --json
 uqbitz domains set-primary exemplo.com.br
 ```
 
+Antes de `set-primary`, mostre o endereço principal atual e o domínio de
+destino, explique a substituição e espere o sim explícito para essa mudança.
+
 Em DNS externo o certificado só valida com o registro A apontando para a
 plataforma: o comando mostra o registro e devolve `pending`. Certificado próprio
 é enviado **pela pessoa** na dashboard — a chave privada não passa por você.
 Estado: `uqbitz ssl status exemplo.com.br`.
 
-Registros: `uqbitz dns records list exemplo.com.br` lê a zona; `uqbitz dns records set`
-e `uqbitz dns records delete` escrevem e apagam **só** MX, SPF, DKIM, DMARC e
-CNAME/TXT de verificação, dentro do próprio domínio. A/AAAA, `www` e SRV ficam
-com a pessoa, na dashboard. `delete` seleciona por `--type` + `--name` e recusa
-quando mais de um registro casa (`AMBIGUOUS_SELECTION`): repita com `--content`.
-Em DNS externo nada é apagado — a remoção é no provedor do cliente.
+Registros: `uqbitz dns records list exemplo.com.br` lê a zona. Antes de
+`uqbitz dns records set` ou `uqbitz dns records delete`, liste a zona, mostre
+o registro atual (ou que ele não existe), a alteração exata e espere o sim
+explícito para esse registro. Esses comandos escrevem e apagam **só** MX, SPF,
+DKIM, DMARC e CNAME/TXT de verificação, dentro do próprio domínio. A/AAAA,
+`www` e SRV ficam com a pessoa, na dashboard. `delete` seleciona por `--type`
+e `--name` e recusa quando mais de um registro casa (`AMBIGUOUS_SELECTION`):
+repita com `--content`. Em DNS externo nada é apagado — a remoção é no provedor
+do cliente.
 
 ## 5. E-mail
 

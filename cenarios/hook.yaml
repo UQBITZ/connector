@@ -62,6 +62,24 @@ casos:
     decisao: ask
   - entrada: { tool_name: Bash, tool_input: { command: "uqbitz ai suggestions approve s1" } }
     decisao: nenhuma
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz env unset DATABASE_URL" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz e\"nv\" un\\set DATABASE_URL" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "command uqbitz env unset DATABASE_URL" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz --profile prod dns records delete example.com --type MX --name mail" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "npx @uqbitz/cli dns records set example.com --type MX --name mail --content mx.example.com" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz domains set-primary example.com" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz domains attach example.com --dns uqbitz --acknowledge-mail-risk" } }
+    decisao: ask
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz env list" } }
+    decisao: nenhuma
+  - entrada: { tool_name: Bash, tool_input: { command: "uqbitz dns records list example.com" } }
+    decisao: nenhuma
   - entrada: { tool_name: Bash, tool_input: { command: "pwd" } }
     decisao: nenhuma
   - entrada: { tool_name: Read, tool_input: { file_path: "uqbitz sites create --confirm k" } }
