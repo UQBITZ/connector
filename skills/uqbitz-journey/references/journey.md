@@ -76,8 +76,9 @@ If it shows `--secret-key`, have the person run `uqbitz env set --secret-key KEY
 in their own terminal and enter the value on one line at the hidden prompt.
 If the option is absent, point them to the project's Environment page in the
 dashboard. Keep the value in their terminal or dashboard, out of the
-conversation. To remove a variable, use `uqbitz env unset KEY`.
-History: `uqbitz deployments list`.
+conversation. To remove a variable, list the environment, show the key and
+the removal's impact, and wait for explicit yes for that project and key;
+only then use `uqbitz env unset KEY`. History: `uqbitz deployments list`.
 
 ## 4. Domain, DNS and certificate
 
@@ -114,18 +115,23 @@ uqbitz ssl provision example.com --wait --json
 uqbitz domains set-primary example.com
 ```
 
+Before `set-primary`, show the current primary address and target domain,
+explain the replacement, and wait for explicit yes for that change.
+
 With external DNS the certificate only validates with the A record pointing to
 the platform: the command shows the record and returns `pending`. A custom
 certificate is uploaded **by the person** in the dashboard — the private key
 doesn't pass through you. State: `uqbitz ssl status example.com`.
 
-Records: `uqbitz dns records list example.com` reads the zone;
-`uqbitz dns records set` and `uqbitz dns records delete` write and delete
-**only** MX, SPF, DKIM, DMARC and verification CNAME/TXT, inside the domain
-itself. A/AAAA, `www` and SRV stay with the person, in the dashboard. `delete`
-selects by `--type` + `--name` and refuses when more than one record matches
-(`AMBIGUOUS_SELECTION`): repeat with `--content`. With external DNS nothing is
-deleted — removal happens at the customer's provider.
+Records: `uqbitz dns records list example.com` reads the zone. Before
+`uqbitz dns records set` or `uqbitz dns records delete`, list the zone, show
+the current record (or its absence), the exact change, and wait for explicit
+yes for that record. These commands write and delete **only** MX, SPF, DKIM,
+DMARC and verification CNAME/TXT inside the domain itself. A/AAAA, `www` and
+SRV stay with the person, in the dashboard. `delete` selects by `--type` +
+`--name` and refuses when more than one record matches (`AMBIGUOUS_SELECTION`):
+repeat with `--content`. With external DNS nothing is deleted — removal
+happens at the customer's provider.
 
 ## 5. Email
 
